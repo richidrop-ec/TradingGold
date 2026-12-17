@@ -1,31 +1,31 @@
-# Análisis diario del oro — 2026-12-15
+# Análisis diario del oro — 2026-12-16
 
-Instrumento: `GC=F` · Cierre: **3,722.60** (+0.89% vs. sesión anterior)
+Instrumento: `GC=F` · Cierre: **3,693.90** (-1.18% vs. sesión anterior)
 
 ## Rango y volatilidad
 | Métrica | Valor |
 |---|---|
-| Máximo / mínimo del día | 3,727.20 / 3,714.70 |
-| ATR(14) | 107.98 (2.90% del precio) |
-| Ancho Bandas de Bollinger | 10.03% |
-| Soporte (mín. 60 días) | 3,425.20 (+8.7% desde el cierre) |
-| Resistencia (máx. 60 días) | 4,414.10 (+18.6% hasta ella) |
+| Máximo / mínimo del día | 3,703.90 / 3,671.00 |
+| ATR(14) | 107.54 (2.91% del precio) |
+| Ancho Bandas de Bollinger | 9.24% |
+| Soporte (mín. 60 días) | 3,425.20 (+7.8% desde el cierre) |
+| Resistencia (máx. 60 días) | 4,407.50 (+19.3% hasta ella) |
 
 ## Tendencia (medias móviles)
 | Media | Valor | Precio está |
 |---|---|---|
-| SMA 20 | 3,700.42 | por encima |
-| SMA 50 | 3,921.87 | por debajo |
-| SMA 200 | 4,332.89 | por debajo |
+| SMA 20 | 3,692.68 | por encima |
+| SMA 50 | 3,912.32 | por debajo |
+| SMA 200 | 4,325.82 | por debajo |
 
 ## Momentum
-- **RSI(14):** 44.3 — zona neutral (30–70)
-- **MACD:** -50.07 (señal -68.56) — MACD sobre su señal
+- **RSI(14):** 42.5 — zona neutral (30–70)
+- **MACD:** -48.77 (señal -64.41) — MACD sobre su señal
 
 ## Variación
 | 1 semana | 1 mes | 3 meses | 1 año |
 |---|---|---|---|
-| -2.0% | -4.2% | -15.2% | -14.0% |
+| -2.8% | -4.1% | -16.0% | -14.8% |
 
 ---
 *Reporte descriptivo generado automáticamente a partir de datos históricos. No es asesoría financiera ni una señal de compra o venta.*
