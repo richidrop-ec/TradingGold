@@ -1,0 +1,66 @@
+name: Modelo C (señales cada hora)
+
+on:
+  schedule:
+    # Lunes a viernes, cada hora de 07:15 a 21:15 UTC = 02:15 a 16:15 hora de Bogotá.
+    # GitHub puede retrasar los horarios unos minutos.
+    - cron: "15 7-21 * * 1-5"
+  workflow_dispatch: # permite ejecutarlo a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: modelo-c
+  cancel-in-progress: false
+
+jobs:
+  senales:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ vars.BASE }} # opcional: diferencia futuros − spot de tu bróker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Buscar el aviso de hoy
+        id: aviso
+        run: |
+          titulo="$(python modelo_c.py --titulo)"
+          gh label create modelo-c --color D4A72C --description "Señales del modelo C" 2>/dev/null || true
+          num="$(gh issue list --label modelo-c --state open --limit 20 --json number,title \
+                 --jq ".[] | select(.title == \"$titulo\") | .number" | head -1)"
+          : > previas.txt
+          if [ -n "$num" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$num/comments" --paginate --jq '.[].body' > previas.txt
+          fi
+          echo "titulo=$titulo" >> "$GITHUB_OUTPUT"
+          echo "num=$num" >> "$GITHUB_OUTPUT"
+
+      - name: Revisar las velas y armar señales
+        run: python modelo_c.py --salida salida --previas previas.txt
+
+      - name: Publicar plan y avisos
+        run: |
+          titulo="${{ steps.aviso.outputs.titulo }}"
+          num="${{ steps.aviso.outputs.num }}"
+          if [ -z "$num" ]; then
+            url="$(gh issue create --title "$titulo" --label modelo-c --body-file salida/plan.md)"
+            num="${url##*/}"
+          else
+            gh issue edit "$num" --body-file salida/plan.md
+          fi
+          if [ -s salida/nuevas.md ]; then
+            gh issue comment "$num" --body-file salida/nuevas.md
+          fi
+          # cerrar los avisos de días anteriores
+          for viejo in $(gh issue list --label modelo-c --state open --json number --jq ".[].number"); do
+            [ "$viejo" != "$num" ] && gh issue close "$viejo" || true
+          done
+          { cat salida/plan.md; echo; cat salida/nuevas.md; } >> "$GITHUB_STEP_SUMMARY"

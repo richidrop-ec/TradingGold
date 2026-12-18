@@ -36,3 +36,23 @@ queda en [`reports/escenarios.md`](reports/escenarios.md), en R (múltiplos del 
 ```bash
 python escenarios_oro.py
 ```
+
+## Modelo C: señales automáticas
+`modelo_c.py` aplica en vivo las reglas del modelo C (FVG de 1h a favor de la EMA50 y ruptura
+del máximo/mínimo de ayer a favor de la tendencia diaria) sobre velas de 1h de GC=F. Reproduce
+exactamente los trades de la prueba histórica.
+
+El workflow `.github/workflows/modelo-c.yml` corre de lunes a viernes cada hora, de 02:15 a
+16:15 hora de Bogotá. Cada día abre un issue `Modelo C · AAAA-MM-DD` con los niveles del día y
+el estado de las órdenes, y agrega un comentario cada vez que aparece una señal nueva (orden
+límite FVG, entrada por ruptura o una orden que hay que cancelar). Los issues de días
+anteriores se cierran solos. Para recibir los avisos en el celular: **Watch → All activity**
+en el repositorio y notificaciones activadas en la app de GitHub.
+
+Opcional: la variable de repositorio `BASE` (Settings → Secrets and variables → Actions →
+Variables) con la diferencia futuros − spot de tu bróker agrega los precios aproximados en spot.
+
+```bash
+python modelo_c.py                          # plan y señales de ahora
+python modelo_c.py --ahora "2026-12-17 09:20"   # repetir otro momento
+```
