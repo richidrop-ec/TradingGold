@@ -1,2 +1,5 @@
 # Historial personal de operaciones (no subir a un repo público)
 data/operaciones.csv
+
+# Caché de Python
+__pycache__/
