@@ -1,0 +1,157 @@
+<title>NOMBRE DE LA FICHA</title>
+<meta name="claude:search" content="DOS A CUATRO FRASES: qué es la ficha, qué muestra, cómo se ve (una página, dos columnas, indicaciones a la izquierda y datos con diagramas a la derecha) y otros nombres (chuleta, ficha técnica, hoja de referencia).">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#9a9db0);
+--line:light-dark(#e3e5ec,#262a3d);--soft:light-dark(#f3f4f8,#151829);--acc:light-dark(#1d2bd8,#8d96ff);
+--loss:light-dark(#c1121f,#ff6b74);--zone:light-dark(rgba(29,43,216,.12),rgba(141,150,255,.18));--cand:light-dark(#14110f,#ecebf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.42 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.sheet{max-width:1240px;margin:0 auto;padding-block:22px 18px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+h1{font:600 34px/1.05 Spectral,Georgia,serif;margin:0}
+header p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 30px}
+h2{font:600 17px/1.2 Spectral,Georgia,serif;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+h2 span{font:500 13px Inter,sans-serif;color:var(--acc)}
+section{padding:8px 0 9px;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:0}
+ul{margin:0;padding:0;list-style:none}
+li{padding-left:14px;position:relative;margin:1px 0}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--acc);border-radius:50%}
+.no li::before{background:var(--loss);border-radius:0;width:6px;height:2px;top:.68em}
+b{font-weight:600}
+.k{color:var(--acc);font-weight:600}.r{color:var(--loss);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.ladder{display:flex;gap:4px;margin:5px 0 4px}
+.ladder div{flex:1;background:var(--soft);border-radius:4px;padding:4px 6px;font-size:13px}
+.ladder div b{display:block;font-size:15px}
+.ladder .on{background:var(--acc);color:var(--bg)}
+.formula{background:var(--soft);border-radius:4px;padding:5px 8px;margin-top:5px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+svg text{font:12.5px Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mut)}svg .a{fill:var(--acc);font-weight:600}svg .l{fill:var(--loss);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0}
+.figs div{border-left:2px solid var(--acc);padding:1px 0 1px 7px}
+.figs b{display:block;font:600 19px/1.1 Spectral,Georgia,serif}
+.figs span{color:var(--mut);font-size:13px}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:3px 0}
+.bars i{display:block;height:11px;background:var(--acc);border-radius:2px}
+.bars em{font-style:normal;font-weight:600;text-align:right}
+.lot{width:100%;border-collapse:collapse;margin-top:3px}
+.lot td,.lot th{padding:2px 6px 2px 0;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.lot th{color:var(--mut);font-weight:500}
+.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+.tl .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}
+.tl .row>span{color:var(--mut);font-size:13px}
+.track{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
+.track i{position:absolute;top:0;height:18px;font:600 12.5px/18px Inter,sans-serif;font-style:normal;padding-left:6px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.track .bar{background:var(--acc);color:var(--bg)}.track .bar.z{background:var(--zone);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.track .night{background:var(--soft);height:18px;padding:0}.track .pt{width:10px;height:10px;top:4px;border-radius:50%;background:var(--ink);padding:0;z-index:1}
+.ticks .track{background:none;height:16px}.ticks b{position:absolute;transform:translateX(-50%);font:400 12.5px Inter,sans-serif;color:var(--mut)}
+.ticks b:first-child{transform:none}.ticks b:last-child{transform:translateX(-100%)}
+.tl .note{margin-top:2px}
+figure svg{max-width:360px;margin:0 auto}
+@media(max-width:600px){.ticks .x{display:none}}
+
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.right{border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}h1{font-size:30px}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{@page{size:A4 landscape;margin:8mm}body{font-size:11.5px}.sheet{padding:0;max-width:none}.grid{grid-template-columns:1.05fr 1fr}h1{font-size:28px}}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>Tema · Nombre</h1>
+  <p>activo o ámbito · marco de tiempo · zona horaria · versión mes-año</p>
+</header>
+
+<div class="grid">
+<!-- IZQUIERDA: qué hacer. Secciones cortas, viñetas de 3 a 12 palabras, números en <b>. -->
+<div class="left">
+  <section>
+    <h2>Antes de empezar <span>hora</span></h2>
+    <ul>
+      <li>Preparación <b>dato</b></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Paso o entrada 1 <span>horario</span></h2>
+    <div class="two">
+      <ul><li>Condición</li><li>Dónde entrar</li></ul>
+      <ul><li>Stop: <span class="r">valor</span></li><li>Objetivo: <span class="k">valor</span></li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Salida y límites</h2>
+    <div class="two">
+      <ul><li>Cuándo salir</li></ul>
+      <ul><li>Máximo <b>N</b> a la vez</li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Riesgo y tamaño</h2>
+    <div class="ladder">
+      <div class="on"><b>valor</b>normal</div>
+      <div><b>valor</b>condición</div>
+    </div>
+    <div class="formula"><b>Fórmula del tamaño</b> · unidad · redondeo · mínimo</div>
+  </section>
+
+  <section class="no">
+    <h2>No hacer</h2>
+    <div class="two">
+      <ul><li>Error a evitar</li></ul>
+      <ul><li>Error a evitar</li></ul>
+    </div>
+  </section>
+</div>
+
+<!-- DERECHA: datos e imágenes intercalados. Máximo 3 imágenes; entre ellas, datos. -->
+<div class="right">
+  <section>
+    <h2>Horario</h2>
+    <div class="tl">
+      <!-- Posición en %: (hora - inicio) / horas del día x 100 -->
+      <div class="row"><span>Bloque</span><div class="track"><i class="bar" style="left:33.33%;width:37.5%">02:00–11:00</i></div></div>
+      <div class="row ticks"><span></span><div class="track"><b style="left:0">18:00</b><b style="left:50%">06:00</b><b style="left:100%">18:00</b></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cómo se ve</h2>
+    <div class="two">
+      <figure><!-- SVG viewBox="0 0 260 168", proporciones reales, etiquetas en el lugar --></figure>
+      <figure></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ejemplo <span>supuestos del ejemplo</span></h2>
+    <table class="lot">
+      <tr><th>Caso</th><th>Dato</th><th>Cálculo</th><th>Resultado</th></tr>
+      <tr><td>Caso</td><td>valor</td><td>a ÷ b</td><td><b>valor</b></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Resultados <span>periodo · muestra</span></h2>
+    <div class="figs">
+      <div><b>valor</b><span>etiqueta</span></div>
+    </div>
+    <div class="bars">
+      <!-- ancho = valor / mayor valor x 100 -->
+      <div><span>Periodo</span><i style="width:100%"></i><em>+0%</em></div>
+    </div>
+    <p class="note">Fuente, periodo, supuestos y aviso.</p>
+  </section>
+</div>
+</div>
+</div>

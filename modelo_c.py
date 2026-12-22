@@ -4,13 +4,14 @@ Reglas (las mismas de la prueba histórica; horas de Bogotá):
   1. FVG de 1h a favor de la EMA50. Hay hueco alcista si el mínimo de la vela 3 queda más de
      $0.30 por encima del máximo de la vela 1 (bajista al revés) y la vela 3 cierra del lado
      de la EMA50 de 1h. Orden límite en el borde del hueco (mínimo/máximo de la vela 3), stop
-     $0.50 más allá de la vela 1, objetivo 2R. La orden dura 8 velas y solo cuenta si se llena
+     $0.50 más allá de la vela 1, objetivo 3R. La orden dura 12 velas y solo cuenta si se llena
      entre las 02:00 y las 16:59. Cuando se llena una, las otras FVG pendientes se cancelan.
   2. Ruptura de PDH/PDL. La primera vela de 1h que cierra fuera del máximo/mínimo de ayer entre
      las 02:00 y las 10:59. Si va a favor de la tendencia diaria (cierre de ayer contra su
-     SMA20) se entra al cierre, stop a 0.5 ATR diario y objetivo 2R. Si va en contra, ese día
+     SMA20) se entra al cierre, stop a 0.5 ATR diario y objetivo 3R. Si va en contra, ese día
      no hay ruptura.
-  Salida por tiempo: 12 velas después de la entrada. Máximo 2 posiciones a la vez.
+  Salida por tiempo: 12 velas después de la entrada. Máximo 2 posiciones a la vez,
+  máximo 2 entradas por día (desde las 18:00) y fin del día tras 2 pérdidas cerradas.
   Riesgo: 0.75% del saldo; 0.50% si la cuenta cae 10% desde su máximo; 0.25% si cae 15%.
 
 Uso:
@@ -37,8 +38,8 @@ import pandas as pd
 TZ = "America/Bogota"
 HUECO_MIN = 0.3        # tamaño mínimo del FVG, en $
 MARGEN_STOP = 0.5      # stop del FVG: $0.50 más allá de la vela 1
-RR = 2                 # objetivo en múltiplos del riesgo
-ESPERA = 8             # velas que dura la orden límite del FVG
+RR = 3                 # objetivo en múltiplos del riesgo
+ESPERA = 12            # velas que dura la orden límite del FVG
 VELAS_SALIDA = 12      # salida por tiempo
 STOP_ATR = 0.5         # stop de la ruptura, en ATR diarios
 HORAS_FVG = range(2, 17)       # hora de llenado válida (02:00–16:59)
@@ -176,7 +177,7 @@ def aviso_fvg(o: dict, base: float | None) -> str:
             f"- Hueco formado al cierre de las {o['formada']:%H:%M}\n"
             f"- Entrada límite: {precio(o['entrada'], base)}\n"
             f"- Stop: {precio(o['stop'], base)} (${dist:.2f})\n"
-            f"- Objetivo 2R: {precio(o['objetivo'], base)}\n"
+            f"- Objetivo 3R: {precio(o['objetivo'], base)}\n"
             f"- La orden vence a las {o['vence']:%H:%M}; solo vale si se llena entre 02:00 y 16:59.\n"
             f"- Lotes por cada $100 de riesgo: {lotes_por_100(dist)}\n"
             f"- Si no toca stop ni objetivo, ciérrala unas 12 horas después de la entrada.")
@@ -190,7 +191,7 @@ def aviso_ruptura(r: dict, base: float | None) -> str:
     return (f"**{lado(r['dr'])} a mercado (ruptura del {r['nivel']})**: la vela cerró a las {r['hora']:%H:%M} "
             f"en {precio(r['entrada'], base)}.\n"
             f"- Stop: entrada {'−' if r['dr'] == 1 else '+'} ${dist:.2f} → {precio(r['stop'], base)}\n"
-            f"- Objetivo 2R: entrada {'+' if r['dr'] == 1 else '−'} ${2 * dist:.2f} → {precio(r['objetivo'], base)}\n"
+            f"- Objetivo 3R: entrada {'+' if r['dr'] == 1 else '−'} ${RR * dist:.2f} → {precio(r['objetivo'], base)}\n"
             f"- Lotes por cada $100 de riesgo: {lotes_por_100(dist)}\n"
             f"- Si entras más tarde, usa las mismas distancias desde tu precio de entrada.\n"
             f"- Si no toca stop ni objetivo, cierra a las {r['hora'] + pd.Timedelta(hours=VELAS_SALIDA):%H:%M}.")
@@ -218,7 +219,7 @@ def plan(h, d, td, rup, fvgs, ahora, base) -> str:
         f"| Último cierre 1h / EMA50 | {ult.Close:,.2f} / {ult.ema50:,.2f} |",
         "",
         "## Ruptura (02:00–10:59)",
-        f"Busca {busca}. Stop a ${dist:.2f}, objetivo a ${2 * dist:.2f}, "
+        f"Busca {busca}. Stop a ${dist:.2f}, objetivo a ${RR * dist:.2f}, "
         f"{lotes_por_100(dist)} lotes por cada $100 de riesgo. Una sola ruptura por día; "
         "si la primera ruptura va contra la tendencia, ese día no hay entrada.",
         "",
@@ -239,6 +240,7 @@ def plan(h, d, td, rup, fvgs, ahora, base) -> str:
         "",
         "## Recordatorio",
         "- Máximo 2 posiciones abiertas a la vez: si ya tienes 2, no tomes la siguiente señal.",
+        "- Máximo 2 entradas por día (desde las 18:00). Con 2 pérdidas cerradas en el día, no más entradas.",
         "- Riesgo por trade: 0.75% del saldo; 0.50% si la cuenta cae 10% desde su máximo; 0.25% si cae 15%. "
         "Lote = riesgo en $ ÷ (distancia del stop × 100).",
         "- Precios de futuros GC=F. En tu bróker (spot) usa las mismas distancias de stop y objetivo.",

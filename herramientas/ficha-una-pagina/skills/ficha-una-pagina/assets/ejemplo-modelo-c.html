@@ -1,0 +1,260 @@
+<title>Estrategia oro modelo C</title>
+<meta name="claude:search" content="Hoja de una página con la estrategia de trading del oro (XAUUSD) modelo C: reglas de entrada FVG de 1h y ruptura del máximo o mínimo de ayer, horarios en hora de Bogotá, riesgo, lotaje, límites diarios y resultados de la prueba histórica. Dos columnas: indicaciones breves a la izquierda, datos y diagramas a la derecha. Parecida a una ficha técnica o chuleta de trading.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#9a9db0);
+--line:light-dark(#e3e5ec,#262a3d);--soft:light-dark(#f3f4f8,#151829);--acc:light-dark(#1d2bd8,#8d96ff);
+--loss:light-dark(#c1121f,#ff6b74);--zone:light-dark(rgba(29,43,216,.12),rgba(141,150,255,.18));--cand:light-dark(#14110f,#ecebf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.42 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.sheet{max-width:1240px;margin:0 auto;padding-block:22px 18px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+h1{font:600 34px/1.05 Spectral,Georgia,serif;margin:0}
+header p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 30px}
+h2{font:600 17px/1.2 Spectral,Georgia,serif;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+h2 span{font:500 13px Inter,sans-serif;color:var(--acc)}
+section{padding:8px 0 9px;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:0}
+ul{margin:0;padding:0;list-style:none}
+li{padding-left:14px;position:relative;margin:1px 0}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--acc);border-radius:50%}
+.no li::before{background:var(--loss);border-radius:0;width:6px;height:2px;top:.68em}
+b{font-weight:600}
+.k{color:var(--acc);font-weight:600}.r{color:var(--loss);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.ladder{display:flex;gap:4px;margin:5px 0 4px}
+.ladder div{flex:1;background:var(--soft);border-radius:4px;padding:4px 6px;font-size:13px}
+.ladder div b{display:block;font-size:15px}
+.ladder .on{background:var(--acc);color:var(--bg)}
+.formula{background:var(--soft);border-radius:4px;padding:5px 8px;margin-top:5px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+svg text{font:12.5px Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mut)}svg .a{fill:var(--acc);font-weight:600}svg .l{fill:var(--loss);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0}
+.figs div{border-left:2px solid var(--acc);padding:1px 0 1px 7px}
+.figs b{display:block;font:600 19px/1.1 Spectral,Georgia,serif}
+.figs span{color:var(--mut);font-size:13px}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:3px 0}
+.bars i{display:block;height:11px;background:var(--acc);border-radius:2px}
+.bars em{font-style:normal;font-weight:600;text-align:right}
+.lot{width:100%;border-collapse:collapse;margin-top:3px}
+.lot td,.lot th{padding:2px 6px 2px 0;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.lot th{color:var(--mut);font-weight:500}
+.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+.tl .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}
+.tl .row>span{color:var(--mut);font-size:13px}
+.track{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
+.track i{position:absolute;top:0;height:18px;font:600 12.5px/18px Inter,sans-serif;font-style:normal;padding-left:6px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.track .bar{background:var(--acc);color:var(--bg)}.track .bar.z{background:var(--zone);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.track .night{background:var(--soft);height:18px;padding:0}.track .pt{width:10px;height:10px;top:4px;border-radius:50%;background:var(--ink);padding:0;z-index:1}
+.ticks .track{background:none;height:16px}.ticks b{position:absolute;transform:translateX(-50%);font:400 12.5px Inter,sans-serif;color:var(--mut)}
+.ticks b:first-child{transform:none}.ticks b:last-child{transform:translateX(-100%)}
+.tl .note{margin-top:2px}
+figure svg{max-width:360px;margin:0 auto}
+@media(max-width:600px){.ticks .x{display:none}}
+
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.right{border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}h1{font-size:30px}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{@page{size:A4 landscape;margin:8mm}body{font-size:11.5px}.sheet{padding:0;max-width:none}.grid{grid-template-columns:1.05fr 1fr}h1{font-size:28px}}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>Oro · Modelo C</h1>
+  <p>XAUUSD · velas de 1h · hora de Bogotá · versión dic-2026</p>
+</header>
+
+<div class="grid">
+<!-- IZQUIERDA: qué hacer -->
+<div class="left">
+  <section>
+    <h2>Antes de operar <span>18:00</span></h2>
+    <ul>
+      <li>Marcar <b>PDH</b> y <b>PDL</b>: máximo y mínimo de ayer</li>
+      <li><b>ATR 14</b> diario</li>
+      <li>Tendencia diaria: cierre de ayer <b>sobre SMA20 → solo compras</b>; bajo SMA20 → solo ventas en la ruptura</li>
+      <li><b>EMA50</b> en el gráfico de 1h</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Entrada 1 · FVG de 1h <span>02:00–16:59</span></h2>
+    <div class="two">
+    <ul>
+      <li>3 velas; hueco <b>&gt; $0.30</b> entre vela 1 y vela 3</li>
+      <li>Vela 3 cierra del lado de la <b>EMA50</b></li>
+      <li>Orden <b>límite</b> en el borde del hueco</li>
+      <li>Stop: vela 1 <b>± $0.50</b></li>
+    </ul>
+    <ul>
+      <li>Objetivo: <span class="k">3R</span></li>
+      <li>Orden válida <b>12 velas</b></li>
+      <li>Solo cuenta si se llena <b>02:00–16:59</b></li>
+      <li>Se llena una → <b>cancelar</b> las otras FVG</li>
+    </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Entrada 2 · Ruptura PDH/PDL <span>02:00–10:59</span></h2>
+    <div class="two">
+    <ul>
+      <li>Primera vela de 1h que <b>cierra</b> fuera de PDH/PDL</li>
+      <li>Solo <b>a favor</b> de la tendencia diaria</li>
+      <li>En contra → <b>hoy no hay ruptura</b></li>
+    </ul>
+    <ul>
+      <li>Entrada: al cierre de la vela</li>
+      <li>Stop <span class="r">0.5 ATR</span> · objetivo <span class="k">1.5 ATR</span> (3R)</li>
+      <li><b>1</b> ruptura por día</li>
+    </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Salida y límites</h2>
+    <div class="two">
+    <ul>
+      <li>Stop u objetivo, o cierre a las <b>12 velas</b></li>
+      <li>Stop fijo: <b>no moverlo</b></li>
+      <li>Precios en futuros GC=F ≈ <b>$40</b> sobre spot → usar <b>distancias</b></li>
+    </ul>
+    <ul>
+      <li>Máx <b>2 posiciones</b> abiertas</li>
+      <li>Máx <b>2 entradas</b> por día (desde las 18:00)</li>
+      <li><b>2 pérdidas</b> cerradas → fin del día</li>
+    </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Riesgo y lote</h2>
+    <div class="ladder">
+      <div class="on"><b>0.75%</b>normal</div>
+      <div><b>0.50%</b>cuenta −10%</div>
+      <div><b>0.25%</b>cuenta −15%</div>
+      <div><b>0.75%</b>nuevo máximo</div>
+    </div>
+    <div class="formula"><b>Lote = riesgo $ ÷ (stop $ × 100)</b> · 1 lote = 100 oz · redondear hacia abajo · menos de 0.01 → no operar</div>
+  </section>
+
+  <section class="no">
+    <h2>No hacer</h2>
+    <div class="two">
+    <ul>
+      <li>Trades de 1–2 minutos</li>
+      <li>Reentrar tras una pérdida</li>
+      <li>Vender sobre el PDH contra la tendencia</li>
+    </ul>
+    <ul>
+      <li>Perseguir una FVG ya llenada</li>
+      <li>Operar 19:00–21:00: sin ventaja</li>
+      <li>Órdenes activas antes de las 02:00</li>
+    </ul>
+    </div>
+  </section>
+</div>
+
+<!-- DERECHA: datos e imágenes -->
+<div class="right">
+  <section>
+    <h2>El día operativo</h2>
+    <div class="tl">
+      <div class="row"><span>Preparar</span><div class="track"><i class="pt" style="left:0"></i><i class="night" style="left:0;width:33.33%"></i></div></div>
+      <div class="row"><span>Ruptura</span><div class="track"><i class="bar" style="left:33.33%;width:37.5%">02:00–11:00</i></div></div>
+      <div class="row"><span>FVG</span><div class="track"><i class="bar z" style="left:33.33%;width:62.5%">02:00–17:00</i></div></div>
+      <div class="row ticks"><span></span><div class="track"><b style="left:0">18:00</b><b class="x" style="left:16.67%">22:00</b><b style="left:33.33%">02:00</b><b class="x" style="left:50%">06:00</b><b style="left:66.67%">10:00</b><b class="x" style="left:83.33%">14:00</b><b style="left:100%">18:00</b></div></div>
+      <p class="note">18:00–02:00: solo mirar, sin órdenes activas.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cómo se ven las entradas</h2>
+    <div class="two">
+    <figure>
+      <svg viewBox="0 0 260 168" role="img" aria-label="FVG alcista: hueco entre vela 1 y vela 3, orden límite en el borde, stop bajo la vela 1 y objetivo a 3 veces el riesgo">
+        <rect x="18" y="110" width="175" height="14" fill="var(--zone)"/>
+        <line x1="18" y1="16" x2="250" y2="16" stroke="var(--acc)" stroke-dasharray="4 3"/>
+        <line x1="18" y1="110" x2="250" y2="110" stroke="var(--ink)" stroke-dasharray="4 3"/>
+        <line x1="18" y1="142" x2="250" y2="142" stroke="var(--loss)" stroke-dasharray="4 3"/>
+        <g stroke="var(--cand)">
+          <line x1="40" y1="124" x2="40" y2="138"/><rect x="33" y="127" width="14" height="8" fill="var(--bg)"/>
+          <line x1="70" y1="66" x2="70" y2="132"/><rect x="63" y="72" width="14" height="56" fill="var(--cand)"/>
+          <line x1="100" y1="58" x2="100" y2="110"/><rect x="93" y="64" width="14" height="26" fill="var(--cand)"/>
+        </g>
+        <path d="M108 64 C 135 70, 155 100, 172 110 S 222 50, 246 17" fill="none" stroke="var(--acc)" stroke-width="1.6"/>
+        <circle cx="172" cy="110" r="4" fill="var(--acc)"/>
+        <text x="40" y="160" class="m" text-anchor="middle">1</text><text x="70" y="160" class="m" text-anchor="middle">2</text><text x="100" y="160" class="m" text-anchor="middle">3</text>
+        <text x="250" y="11" class="a" text-anchor="end">objetivo 3R</text>
+        <text x="250" y="105" text-anchor="end">límite</text>
+        <text x="250" y="158" class="l" text-anchor="end">stop −$0.50</text>
+        <text x="112" y="122" class="a">hueco</text>
+      </svg>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 260 168" role="img" aria-label="Ruptura del PDH: la vela cierra sobre el máximo de ayer, entrada al cierre, stop a 0.5 ATR y objetivo a 1.5 ATR">
+        <line x1="10" y1="98" x2="250" y2="98" stroke="var(--ink)"/>
+        <line x1="118" y1="26" x2="250" y2="26" stroke="var(--acc)" stroke-dasharray="4 3"/>
+        <line x1="118" y1="106" x2="250" y2="106" stroke="var(--loss)" stroke-dasharray="4 3"/>
+        <g stroke="var(--cand)">
+          <line x1="24" y1="118" x2="24" y2="152"/><rect x="18" y="126" width="12" height="18" fill="var(--bg)"/>
+          <line x1="46" y1="112" x2="46" y2="148"/><rect x="40" y="118" width="12" height="22" fill="var(--cand)"/>
+          <line x1="68" y1="108" x2="68" y2="142"/><rect x="62" y="114" width="12" height="18" fill="var(--bg)"/>
+          <line x1="90" y1="106" x2="90" y2="136"/><rect x="84" y="110" width="12" height="18" fill="var(--cand)"/>
+          <line x1="112" y1="82" x2="112" y2="120"/><rect x="106" y="86" width="12" height="28" fill="var(--cand)"/>
+        </g>
+        <circle cx="118" cy="86" r="4" fill="var(--acc)"/>
+        <path d="M122 86 C 145 96, 165 76, 188 64 S 228 34, 246 27" fill="none" stroke="var(--acc)" stroke-width="1.6"/>
+        <text x="12" y="92">PDH</text>
+        <text x="250" y="20" class="a" text-anchor="end">objetivo +1.5 ATR</text>
+        <text x="250" y="122" class="l" text-anchor="end">stop −0.5 ATR</text>
+        <text x="126" y="146" class="a">entrada al cierre</text>
+      </svg>
+    </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ejemplo de lote <span>cuenta $10,000 · riesgo $75</span></h2>
+    <table class="lot">
+      <tr><th>Entrada</th><th>Stop típico hoy</th><th>Cálculo</th><th>Lote</th></tr>
+      <tr><td>FVG 1h</td><td>$21</td><td>75 ÷ 2,100</td><td><b>0.03</b></td></tr>
+      <tr><td>Ruptura</td><td>$50 (0.5 × ATR $100)</td><td>75 ÷ 5,000</td><td><b>0.01</b></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Prueba histórica <span>jul-2024 a dic-2026 · 815 trades</span></h2>
+    <div class="figs">
+      <div><b>47%</b><span>ganados</span></div>
+      <div><b>+0.26R</b><span>por trade</span></div>
+      <div><b>1.55</b><span>factor de beneficio</span></div>
+      <div><b>−10%</b><span>caída máxima</span></div>
+      <div><b>~27</b><span>trades al mes</span></div>
+    </div>
+    <div class="bars">
+      <div><span>2024 jul–dic</span><i style="width:12%"></i><em>+17%</em></div>
+      <div><span>2025</span><i style="width:40%"></i><em>+58%</em></div>
+      <div><span>2026</span><i style="width:100%"></i><em>+143%</em></div>
+    </div>
+    <div class="two" style="margin-top:4px">
+      <ul>
+        <li>Meses con 5% o más: <b>13 de 30</b></li>
+        <li>Meses negativos: <b>4</b> · peor mes <span class="r">−8%</span></li>
+      </ul>
+      <ul>
+        <li>Llegar a +30% en un año: <b>94%</b> normal · <b>72%</b> año malo</li>
+        <li>Racha más larga: <span class="r">13 pérdidas</span> seguidas</li>
+      </ul>
+    </div>
+    <p class="note">Simulación con interés compuesto y el ajuste de riesgo, sobre velas de 1h de futuros de oro, costo $0.50 por trade. Una prueba histórica no garantiza resultados. No es asesoría financiera.</p>
+  </section>
+</div>
+</div>
+</div>
