@@ -1,5 +1,5 @@
 <title>NOMBRE DE LA FICHA</title>
-<meta name="claude:search" content="DOS A CUATRO FRASES: qué es la ficha, qué muestra, cómo se ve (una página, dos columnas, indicaciones a la izquierda y datos con diagramas a la derecha) y otros nombres (chuleta, ficha técnica, hoja de referencia).">
+<meta name="claude:search" content="DOS A CUATRO FRASES: qué es la ficha, de qué tema, qué muestra, cómo se ve (una página, dos columnas, indicaciones a la izquierda y datos con diagramas a la derecha) y otros nombres (chuleta, ficha técnica, hoja de referencia).">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,9 +43,9 @@ svg .m{fill:var(--mut)}svg .a{fill:var(--acc);font-weight:600}svg .l{fill:var(--
 .bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:3px 0}
 .bars i{display:block;height:11px;background:var(--acc);border-radius:2px}
 .bars em{font-style:normal;font-weight:600;text-align:right}
-.lot{width:100%;border-collapse:collapse;margin-top:3px}
-.lot td,.lot th{padding:2px 6px 2px 0;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
-.lot th{color:var(--mut);font-weight:500}
+.tabla{width:100%;border-collapse:collapse;margin-top:3px}
+.tabla td,.tabla th{padding:2px 6px 2px 0;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.tabla th{color:var(--mut);font-weight:500}
 .note{color:var(--mut);font-size:13px;margin:6px 0 0}
 .tl .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}
 .tl .row>span{color:var(--mut);font-size:13px}
@@ -67,49 +67,43 @@ figure svg{max-width:360px;margin:0 auto}
 <div class="sheet">
 <header>
   <h1>Tema · Nombre</h1>
-  <p>activo o ámbito · marco de tiempo · zona horaria · versión mes-año</p>
+  <p>ámbito · unidad o zona horaria · versión mes-año</p>
 </header>
 
 <div class="grid">
-<!-- IZQUIERDA: qué hacer. Secciones cortas, viñetas de 3 a 12 palabras, números en <b>. -->
+<!-- IZQUIERDA: qué hacer. Secciones cortas, viñetas de 3 a 12 palabras, números en <b>.
+     Usa los bloques del tipo de tema (ver SKILL.md). Borra los que no apliquen. -->
 <div class="left">
   <section>
-    <h2>Antes de empezar <span>hora</span></h2>
+    <h2>Antes de empezar <span>cuándo</span></h2>
     <ul>
-      <li>Preparación <b>dato</b></li>
+      <li>Qué preparar <b>dato</b></li>
     </ul>
   </section>
 
   <section>
-    <h2>Paso o entrada 1 <span>horario</span></h2>
+    <h2>Pasos o reglas <span>horario o duración</span></h2>
     <div class="two">
-      <ul><li>Condición</li><li>Dónde entrar</li></ul>
-      <ul><li>Stop: <span class="r">valor</span></li><li>Objetivo: <span class="k">valor</span></li></ul>
+      <ul><li>Paso o condición</li><li>Paso o condición</li></ul>
+      <ul><li>Límite: <span class="r">valor</span></li><li>Meta: <span class="k">valor</span></li></ul>
     </div>
   </section>
 
   <section>
-    <h2>Salida y límites</h2>
-    <div class="two">
-      <ul><li>Cuándo salir</li></ul>
-      <ul><li>Máximo <b>N</b> a la vez</li></ul>
-    </div>
-  </section>
-
-  <section>
-    <h2>Riesgo y tamaño</h2>
+    <h2>Cantidades y límites</h2>
     <div class="ladder">
       <div class="on"><b>valor</b>normal</div>
-      <div><b>valor</b>condición</div>
+      <div><b>valor</b>variante</div>
+      <div><b>valor</b>variante</div>
     </div>
-    <div class="formula"><b>Fórmula del tamaño</b> · unidad · redondeo · mínimo</div>
+    <div class="formula"><b>Regla de cálculo principal</b> · unidad · redondeo · mínimo</div>
   </section>
 
   <section class="no">
-    <h2>No hacer</h2>
+    <h2>Evitar</h2>
     <div class="two">
-      <ul><li>Error a evitar</li></ul>
-      <ul><li>Error a evitar</li></ul>
+      <ul><li>Error frecuente</li></ul>
+      <ul><li>Error frecuente</li></ul>
     </div>
   </section>
 </div>
@@ -117,11 +111,12 @@ figure svg{max-width:360px;margin:0 auto}
 <!-- DERECHA: datos e imágenes intercalados. Máximo 3 imágenes; entre ellas, datos. -->
 <div class="right">
   <section>
-    <h2>Horario</h2>
+    <h2>Línea de tiempo</h2>
     <div class="tl">
-      <!-- Posición en %: (hora - inicio) / horas del día x 100 -->
-      <div class="row"><span>Bloque</span><div class="track"><i class="bar" style="left:33.33%;width:37.5%">02:00–11:00</i></div></div>
-      <div class="row ticks"><span></span><div class="track"><b style="left:0">18:00</b><b style="left:50%">06:00</b><b style="left:100%">18:00</b></div></div>
+      <!-- Posición en %: (inicio del bloque - inicio total) / duración total x 100 -->
+      <div class="row"><span>Fase</span><div class="track"><i class="bar" style="left:0%;width:40%">0–4</i></div></div>
+      <div class="row"><span>Fase</span><div class="track"><i class="bar z" style="left:40%;width:60%">4–10</i></div></div>
+      <div class="row ticks"><span></span><div class="track"><b style="left:0">0</b><b style="left:50%">5</b><b style="left:100%">10</b></div></div>
     </div>
   </section>
 
@@ -135,22 +130,22 @@ figure svg{max-width:360px;margin:0 auto}
 
   <section>
     <h2>Ejemplo <span>supuestos del ejemplo</span></h2>
-    <table class="lot">
+    <table class="tabla">
       <tr><th>Caso</th><th>Dato</th><th>Cálculo</th><th>Resultado</th></tr>
       <tr><td>Caso</td><td>valor</td><td>a ÷ b</td><td><b>valor</b></td></tr>
     </table>
   </section>
 
   <section>
-    <h2>Resultados <span>periodo · muestra</span></h2>
+    <h2>Cifras clave <span>fuente · periodo</span></h2>
     <div class="figs">
       <div><b>valor</b><span>etiqueta</span></div>
     </div>
     <div class="bars">
       <!-- ancho = valor / mayor valor x 100 -->
-      <div><span>Periodo</span><i style="width:100%"></i><em>+0%</em></div>
+      <div><span>Elemento</span><i style="width:100%"></i><em>valor</em></div>
     </div>
-    <p class="note">Fuente, periodo, supuestos y aviso.</p>
+    <p class="note">Fuente, supuestos o aviso.</p>
   </section>
 </div>
 </div>

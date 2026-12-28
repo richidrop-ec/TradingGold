@@ -1,5 +1,5 @@
 {
   "name": "ficha-una-pagina",
-  "version": "0.1.0",
-  "description": "Resume una estrategia, plan o procedimiento en una sola página de dos columnas: indicaciones puntuales a la izquierda; datos e imágenes intercalados a la derecha. Entrega la página, un PNG y un PDF de una hoja."
+  "version": "0.2.0",
+  "description": "Resume cualquier tema (trading, planes, procedimientos, recetas, entrenamientos, estudio, viajes) en una sola página de dos columnas: indicaciones puntuales a la izquierda; datos e imágenes intercalados a la derecha. Entrega la página, un PNG y un PDF de una hoja."
 }

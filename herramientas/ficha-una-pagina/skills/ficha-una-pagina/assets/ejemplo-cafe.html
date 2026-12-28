@@ -1,0 +1,201 @@
+<title>Café en prensa francesa</title>
+<meta name="claude:search" content="Ficha de una página para preparar café en prensa francesa: proporción, temperatura, molienda, tiempos, pasos, ajustes de sabor y errores a evitar. Dos columnas: indicaciones breves a la izquierda, línea de tiempo, diagramas y tabla de porciones a la derecha. Parecida a una chuleta o tarjeta de receta.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#9a9db0);
+--line:light-dark(#e3e5ec,#262a3d);--soft:light-dark(#f3f4f8,#151829);--acc:light-dark(#1d2bd8,#8d96ff);
+--loss:light-dark(#c1121f,#ff6b74);--zone:light-dark(rgba(29,43,216,.12),rgba(141,150,255,.18));--cand:light-dark(#14110f,#ecebf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.42 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.sheet{max-width:1240px;margin:0 auto;padding-block:22px 18px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+h1{font:600 34px/1.05 Spectral,Georgia,serif;margin:0}
+header p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 30px}
+h2{font:600 17px/1.2 Spectral,Georgia,serif;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+h2 span{font:500 13px Inter,sans-serif;color:var(--acc)}
+section{padding:8px 0 9px;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:0}
+ul{margin:0;padding:0;list-style:none}
+li{padding-left:14px;position:relative;margin:1px 0}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--acc);border-radius:50%}
+.no li::before{background:var(--loss);border-radius:0;width:6px;height:2px;top:.68em}
+b{font-weight:600}
+.k{color:var(--acc);font-weight:600}.r{color:var(--loss);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.ladder{display:flex;gap:4px;margin:5px 0 4px}
+.ladder div{flex:1;background:var(--soft);border-radius:4px;padding:4px 6px;font-size:13px}
+.ladder div b{display:block;font-size:15px}
+.ladder .on{background:var(--acc);color:var(--bg)}
+.formula{background:var(--soft);border-radius:4px;padding:5px 8px;margin-top:5px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+svg text{font:12.5px Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mut)}svg .a{fill:var(--acc);font-weight:600}svg .l{fill:var(--loss);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0}
+.figs div{border-left:2px solid var(--acc);padding:1px 0 1px 7px}
+.figs b{display:block;font:600 19px/1.1 Spectral,Georgia,serif}
+.figs span{color:var(--mut);font-size:13px}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:3px 0}
+.bars i{display:block;height:11px;background:var(--acc);border-radius:2px}
+.bars em{font-style:normal;font-weight:600;text-align:right}
+.tabla{width:100%;border-collapse:collapse;margin-top:3px}
+.tabla td,.tabla th{padding:2px 6px 2px 0;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.tabla th{color:var(--mut);font-weight:500}
+.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+.tl .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}
+.tl .row>span{color:var(--mut);font-size:13px}
+.track{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
+.track i{position:absolute;top:0;height:18px;font:600 12.5px/18px Inter,sans-serif;font-style:normal;padding-left:6px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.track .bar{background:var(--acc);color:var(--bg)}.track .bar.z{background:var(--zone);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.track .night{background:var(--soft);height:18px;padding:0}.track .pt{width:10px;height:10px;top:4px;border-radius:50%;background:var(--ink);padding:0;z-index:1}
+.ticks .track{background:none;height:16px}.ticks b{position:absolute;transform:translateX(-50%);font:400 12.5px Inter,sans-serif;color:var(--mut)}
+.ticks b:first-child{transform:none}.ticks b:last-child{transform:translateX(-100%)}
+.tl .note{margin-top:2px}
+figure svg{max-width:360px;margin:0 auto}
+@media(max-width:600px){.ticks .x{display:none}}
+
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.right{border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}h1{font-size:30px}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{@page{size:A4 landscape;margin:8mm}body{font-size:11.5px}.sheet{padding:0;max-width:none}.grid{grid-template-columns:1.05fr 1fr}h1{font-size:28px}}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>Café · prensa francesa</h1>
+  <p>receta base · gramos y mililitros · hasta 4 tazas · versión dic-2026</p>
+</header>
+
+<div class="grid">
+<div class="left">
+  <section>
+    <h2>Antes de empezar</h2>
+    <ul>
+      <li>Café en grano, tostado hace <b>menos de 4 semanas</b></li>
+      <li>Báscula, molinillo, termómetro o tetera</li>
+      <li>Precalentar la prensa con agua caliente y <b>botarla</b></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Pasos <span>5 minutos</span></h2>
+    <div class="two">
+    <ul>
+      <li>Moler <b>grueso</b>, como sal marina</li>
+      <li>Agua a <b>93 °C</b>: 30–60 s tras hervir</li>
+      <li>Verter la mitad, <b>florecer 30 s</b></li>
+      <li>Completar el agua y remover suave</li>
+    </ul>
+    <ul>
+      <li>Tapa puesta, émbolo arriba</li>
+      <li>Esperar hasta <span class="k">4:00</span></li>
+      <li>Presionar <b>lento</b>, 20–30 s</li>
+      <li>Servir <b>todo</b> de inmediato</li>
+    </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fuerza y proporción</h2>
+    <div class="ladder">
+      <div><b>1:17</b>suave</div>
+      <div class="on"><b>1:15</b>normal</div>
+      <div><b>1:12</b>fuerte</div>
+    </div>
+    <div class="formula"><b>Café (g) = agua (ml) ÷ 15</b> · redondear al gramo · máx. 1 L por prensa</div>
+  </section>
+
+  <section>
+    <h2>Ajustes de sabor</h2>
+    <div class="two">
+    <ul>
+      <li>Amargo → más <b>grueso</b> o <b>3:30</b></li>
+      <li>Ácido o aguado → más fino o <b>4:30</b></li>
+    </ul>
+    <ul>
+      <li>Muy suave → pasar a <b>1:13</b></li>
+      <li>Muy fuerte → pasar a <b>1:16</b></li>
+    </ul>
+    </div>
+  </section>
+
+  <section class="no">
+    <h2>Evitar</h2>
+    <div class="two">
+    <ul>
+      <li>Molienda fina: lodo y amargor</li>
+      <li>Agua hirviendo directa</li>
+      <li>Café molido de días</li>
+    </ul>
+    <ul>
+      <li>Presionar con fuerza</li>
+      <li>Dejar el café en la prensa</li>
+      <li>Lavar con jabón perfumado</li>
+    </ul>
+    </div>
+  </section>
+</div>
+
+<div class="right">
+  <section>
+    <h2>Los 5 minutos</h2>
+    <div class="tl">
+      <div class="row"><span>Florecer</span><div class="track"><i class="bar" style="left:0%;width:10%"></i></div></div>
+      <div class="row"><span>Infusión</span><div class="track"><i class="bar z" style="left:10%;width:70%">0:30–4:00</i></div></div>
+      <div class="row"><span>Presionar</span><div class="track"><i class="bar" style="left:80%;width:10%"></i></div></div>
+      <div class="row"><span>Servir</span><div class="track"><i class="bar z" style="left:90%;width:10%"></i></div></div>
+      <div class="row ticks"><span></span><div class="track"><b style="left:0">0:00</b><b class="x" style="left:20%">1:00</b><b style="left:40%">2:00</b><b class="x" style="left:60%">3:00</b><b style="left:80%">4:00</b><b style="left:100%">5:00</b></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cómo se ve</h2>
+    <div class="two">
+    <figure>
+      <svg viewBox="0 0 260 168" role="img" aria-label="Prensa francesa: café molido al fondo, agua hasta la marca y émbolo arriba durante la infusión">
+        <rect x="70" y="30" width="96" height="124" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="72" y="52" width="92" height="100" fill="var(--zone)"/>
+        <rect x="72" y="136" width="92" height="16" fill="var(--cand)" opacity=".75"/>
+        <line x1="118" y1="8" x2="118" y2="40" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="74" y="38" width="88" height="5" rx="2" fill="var(--ink)"/>
+        <circle cx="118" cy="8" r="5" fill="var(--ink)"/>
+        <path d="M166 60 h18 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-18" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="60" y1="52" x2="70" y2="52" stroke="var(--acc)"/>
+        <text x="56" y="56" class="a" text-anchor="end">agua</text>
+        <text x="56" y="148" text-anchor="end">café</text>
+        <text x="128" y="14" class="m">émbolo arriba</text>
+      </svg>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 260 168" role="img" aria-label="Tamaño de molienda a escala: fino 0.3 mm, medio 0.7 mm y grueso 1 mm para prensa francesa">
+        <circle cx="40" cy="84" r="9" fill="var(--mut)"/>
+        <circle cx="115" cy="84" r="21" fill="var(--mut)"/>
+        <circle cx="205" cy="84" r="30" fill="var(--acc)"/>
+        <text x="40" y="136" text-anchor="middle">fino</text><text x="40" y="154" class="m" text-anchor="middle">0.3 mm</text>
+        <text x="115" y="136" text-anchor="middle">medio</text><text x="115" y="154" class="m" text-anchor="middle">0.7 mm</text>
+        <text x="205" y="136" class="a" text-anchor="middle">grueso</text><text x="205" y="154" class="m" text-anchor="middle">1 mm</text>
+        <text x="205" y="40" class="a" text-anchor="middle">prensa</text>
+      </svg>
+    </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Porciones <span>1 taza = 250 ml</span></h2>
+    <table class="tabla">
+      <tr><th>Tazas</th><th>Agua</th><th>Café</th><th>Cucharadas ≈7 g</th></tr>
+      <tr><td>1</td><td>250 ml</td><td><b>17 g</b></td><td>2½</td></tr>
+      <tr><td>2</td><td>500 ml</td><td><b>33 g</b></td><td>5</td></tr>
+      <tr><td>3</td><td>750 ml</td><td><b>50 g</b></td><td>7</td></tr>
+      <tr><td>4</td><td>1,000 ml</td><td><b>67 g</b></td><td>10</td></tr>
+    </table>
+    <p class="note">Valores de referencia habituales para prensa francesa. Ajusta a tu café y a tu gusto con los ajustes de sabor.</p>
+  </section>
+
+</div>
+</div>
+</div>
