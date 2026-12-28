@@ -1,0 +1,263 @@
+//@version=5
+// Modelo C · Oro (XAUUSD) en velas de 1 hora.
+// Dos entradas a favor de la tendencia, horas de Bogotá:
+//   1. FVG de 1h a favor de la EMA50: orden límite en el borde del hueco, stop $0.50 detrás
+//      de la vela 1, objetivo 3R, orden válida 12 velas, solo cuenta si se llena 02:00–16:59.
+//      La primera orden que se llena cancela las demás pendientes.
+//   2. Ruptura PDH/PDL: primera vela de 1h que cierra fuera del máximo/mínimo de ayer entre
+//      02:00 y 10:59, solo a favor de la tendencia diaria (cierre de ayer vs SMA20).
+//      Entrada al cierre, stop 0.5 ATR diario, objetivo 1.5 ATR (3R). Una por día.
+// Salida: stop, objetivo o cierre a las 12 velas. Máximo 2 posiciones abiertas, 2 entradas
+// por día y fin del día tras 2 pérdidas cerradas. El día empieza a las 18:00 de Bogotá.
+// Riesgo: 0.75% del saldo; 0.50% con la cuenta −10% desde su máximo; 0.25% con −15%.
+// Se calcula solo al cierre de cada vela: no repinta. No es asesoría financiera.
+indicator("Modelo C · Oro 1h", shorttitle="Modelo C", overlay=true, max_boxes_count=300, max_lines_count=500, max_labels_count=500)
+
+// ---------- Ajustes
+tz        = input.string("America/Bogota", "Zona horaria", group="General")
+gapMin    = input.float(0.30, "Hueco mínimo del FVG ($)", step=0.05, group="Reglas")
+margen    = input.float(0.50, "Margen del stop FVG ($)", step=0.05, group="Reglas")
+rr        = input.float(3.0, "Objetivo (R)", step=0.5, group="Reglas")
+espera    = input.int(12, "Velas que dura la orden FVG", minval=1, group="Reglas")
+salida    = input.int(12, "Salida por tiempo (velas)", minval=1, group="Reglas")
+stopAtr   = input.float(0.5, "Stop de la ruptura (ATR diario)", step=0.05, group="Reglas")
+costo     = input.float(0.50, "Costo por trade ($)", step=0.1, group="Reglas")
+maxPos    = input.int(2, "Máximo de posiciones abiertas", group="Límites")
+maxDia    = input.int(2, "Máximo de entradas por día", group="Límites")
+maxPerd   = input.int(2, "Pérdidas cerradas para parar el día", group="Límites")
+saldo     = input.float(10000, "Saldo actual de la cuenta ($)", group="Riesgo")
+saldoMax  = input.float(10000, "Saldo máximo alcanzado ($)", group="Riesgo")
+riesgoBase= input.float(0.75, "Riesgo normal por trade (%)", step=0.05, group="Riesgo")
+verVent   = input.bool(true, "Sombrear las ventanas de entrada", group="Vista")
+
+// ---------- Series que se calculan en cada vela
+ema50 = ta.ema(close, 50)
+hr    = hour(time, tz)
+t6    = time + 6 * 3600000                       // el día operativo empieza a las 18:00
+dkey  = year(t6, tz) * 10000 + month(t6, tz) * 100 + dayofmonth(t6, tz)
+newDay = dkey != dkey[1]
+
+// ---------- Riesgo y lote
+caida   = saldoMax > 0 ? math.max(0.0, 1 - saldo / saldoMax) : 0.0
+riesgoP = caida >= 0.15 ? riesgoBase / 3 : caida >= 0.10 ? riesgoBase * 2 / 3 : riesgoBase
+riesgoD = saldo * riesgoP / 100
+lote(float dist) =>
+    float l = dist > 0 ? math.floor(riesgoD / (dist * 100) / 0.01 + 1e-9) * 0.01 : 0.0
+    l
+txtLote(float dist) =>
+    float l = lote(dist)
+    l >= 0.01 ? str.tostring(l, "0.00") + " lotes" : "lote menor a 0.01: no operar"
+px(float v) => str.tostring(v, format.mintick)
+lado(int d) => d == 1 ? "Compra" : "Venta"
+
+// ---------- Tipos
+type Orden
+    int   dir
+    float entrada
+    float stop
+    float objetivo
+    int   barra
+    box   zona
+
+type Pos
+    int    dir
+    float  entrada
+    float  stop
+    float  objetivo
+    int    barra
+    string tipo
+    int    dia
+    line   lE
+    line   lS
+    line   lT
+
+// ---------- Estado
+var float dH = na
+var float dL = na
+var float dC = na
+var float pdh = na
+var float pdl = na
+var float pdc = na
+var float atrD = na
+var int   trendD = 0
+var array<float> cierres = array.new<float>()
+var array<Orden> pend = array.new<Orden>()
+var array<Pos>   pos  = array.new<Pos>()
+var int    entHoy = 0
+var int    perdHoy = 0
+var bool   rupHecha = false
+var string rupEstado = "sin ruptura todavía"
+
+cAcento = color.new(#1d2bd8, 0)
+cStop   = color.new(#c1121f, 0)
+cObj    = color.new(#1f9d55, 0)
+
+if barstate.isconfirmed
+    // ----- 0) Cierre del día anterior y niveles de hoy
+    if newDay
+        if not na(dH)
+            float tr = na(pdc) ? dH - dL : math.max(dH - dL, math.max(math.abs(dH - pdc), math.abs(dL - pdc)))
+            atrD := na(atrD) ? tr : atrD + (tr - atrD) / 14
+            pdh := dH
+            pdl := dL
+            array.push(cierres, dC)
+            if array.size(cierres) > 20
+                array.shift(cierres)
+            trendD := array.size(cierres) == 20 ? (dC > array.avg(cierres) ? 1 : -1) : 0
+            pdc := dC
+        dH := high
+        dL := low
+        entHoy := 0
+        perdHoy := 0
+        rupHecha := false
+        rupEstado := "sin ruptura todavía"
+    else
+        dH := math.max(dH, high)
+        dL := math.min(dL, low)
+    dC := close
+
+    bool enFvg = hr >= 2 and hr <= 16
+    bool enRup = hr >= 2 and hr <= 10
+
+    // ----- 1) ¿Se llenó alguna orden FVG? La más antigua primero; las demás se cancelan
+    bool lleno = false
+    if array.size(pend) > 0
+        for k = 0 to array.size(pend) - 1
+            Orden o = array.get(pend, k)
+            bool toca = o.dir == 1 ? low <= o.entrada : high >= o.entrada
+            if toca
+                lleno := true
+                bool cabe = array.size(pos) < maxPos and entHoy < maxDia and perdHoy < maxPerd
+                float dist = math.abs(o.entrada - o.stop)
+                box.set_right(o.zona, bar_index)
+                if enFvg and cabe
+                    entHoy += 1
+                    bool stopMismo = o.dir == 1 ? low <= o.stop : high >= o.stop
+                    if stopMismo
+                        perdHoy += 1
+                        label.new(bar_index, o.entrada, "FVG: stop en la misma vela", style=label.style_label_left, color=cStop, textcolor=color.white, size=size.tiny)
+                    else
+                        line e1 = line.new(bar_index, o.entrada, bar_index + salida, o.entrada, color=cAcento, width=2)
+                        line s1 = line.new(bar_index, o.stop, bar_index + salida, o.stop, color=cStop, style=line.style_dashed)
+                        line t1 = line.new(bar_index, o.objetivo, bar_index + salida, o.objetivo, color=cObj, style=line.style_dashed)
+                        array.push(pos, Pos.new(o.dir, o.entrada, o.stop, o.objetivo, bar_index, "FVG", dkey, e1, s1, t1))
+                    alert("Modelo C · " + syminfo.ticker + ": se llenó la " + str.lower(lado(o.dir)) + " límite FVG en " + px(o.entrada) + ". Stop " + px(o.stop) + ", objetivo " + px(o.objetivo) + ". Cancela las otras órdenes FVG pendientes.", alert.freq_once_per_bar_close)
+                else
+                    box.set_bgcolor(o.zona, color.new(color.gray, 88))
+                    box.set_border_color(o.zona, color.new(color.gray, 60))
+                    alert("Modelo C · " + syminfo.ticker + ": una orden FVG se llenó " + (enFvg ? "pero los límites del día no permiten la entrada" : "fuera de 02:00–16:59 y no cuenta") + ". Cancela las órdenes FVG pendientes.", alert.freq_once_per_bar_close)
+                break
+    if lleno
+        if array.size(pend) > 0
+            for k = 0 to array.size(pend) - 1
+                Orden o = array.get(pend, k)
+                if o.barra != bar_index and (o.dir == 1 ? low > o.entrada : high < o.entrada)
+                    box.set_right(o.zona, bar_index)
+                    box.set_bgcolor(o.zona, color.new(color.gray, 88))
+                    box.set_border_color(o.zona, color.new(color.gray, 60))
+        array.clear(pend)
+
+    // ----- 2) Órdenes vencidas (12 velas)
+    if array.size(pend) > 0
+        for k = array.size(pend) - 1 to 0
+            Orden o = array.get(pend, k)
+            if bar_index - o.barra >= espera
+                box.set_bgcolor(o.zona, color.new(color.gray, 88))
+                box.set_border_color(o.zona, color.new(color.gray, 60))
+                array.remove(pend, k)
+
+    // ----- 3) Salidas de posiciones abiertas
+    if array.size(pos) > 0
+        for k = array.size(pos) - 1 to 0
+            Pos p = array.get(pos, k)
+            if bar_index > p.barra
+                float r = math.abs(p.entrada - p.stop)
+                string fin = ""
+                float res = 0.0
+                if p.dir == 1 ? low <= p.stop : high >= p.stop
+                    fin := "stop"
+                    res := (-r - costo) / r
+                else if p.dir == 1 ? high >= p.objetivo : low <= p.objetivo
+                    fin := "objetivo"
+                    res := (math.abs(p.objetivo - p.entrada) - costo) / r
+                else if bar_index - p.barra >= salida
+                    fin := "cierre por tiempo"
+                    res := ((close - p.entrada) * p.dir - costo) / r
+                if fin != ""
+                    if res < 0 and p.dia == dkey
+                        perdHoy += 1
+                    line.set_x2(p.lE, bar_index)
+                    line.set_x2(p.lS, bar_index)
+                    line.set_x2(p.lT, bar_index)
+                    float y = fin == "stop" ? p.stop : fin == "objetivo" ? p.objetivo : close
+                    label.new(bar_index, y, p.tipo + ": " + fin + " (" + str.tostring(res, "+0.0;-0.0") + "R)", style=label.style_label_left, color=res >= 0 ? cObj : cStop, textcolor=color.white, size=size.tiny)
+                    alert("Modelo C · " + syminfo.ticker + ": " + p.tipo + " " + str.lower(lado(p.dir)) + " cerrada por " + fin + " (" + str.tostring(res, "+0.0;-0.0") + "R)." + (fin == "cierre por tiempo" ? " Cierra la posición a mercado." : ""), alert.freq_once_per_bar_close)
+                    array.remove(pos, k)
+
+    // ----- 4) Ruptura del PDH/PDL al cierre de la vela
+    if not rupHecha and enRup and not na(pdh) and not na(atrD)
+        int dr = close > pdh ? 1 : close < pdl ? -1 : 0
+        if dr != 0
+            rupHecha := true
+            string nivel = dr == 1 ? "PDH" : "PDL"
+            if dr != trendD
+                rupEstado := "contra la tendencia: hoy no hay ruptura"
+                label.new(bar_index, dr == 1 ? high : low, "Ruptura del " + nivel + " contra la tendencia", style=dr == 1 ? label.style_label_down : label.style_label_up, color=color.new(color.gray, 20), textcolor=color.white, size=size.tiny)
+                alert("Modelo C · " + syminfo.ticker + ": la primera ruptura (" + nivel + ") va contra la tendencia diaria. Hoy no hay entrada por ruptura.", alert.freq_once_per_bar_close)
+            else if array.size(pos) < maxPos and entHoy < maxDia and perdHoy < maxPerd
+                entHoy += 1
+                float e  = close
+                float d  = stopAtr * atrD
+                float st = e - dr * d
+                float tg = e + dr * rr * d
+                line e1 = line.new(bar_index, e, bar_index + salida, e, color=cAcento, width=2)
+                line s1 = line.new(bar_index, st, bar_index + salida, st, color=cStop, style=line.style_dashed)
+                line t1 = line.new(bar_index, tg, bar_index + salida, tg, color=cObj, style=line.style_dashed)
+                array.push(pos, Pos.new(dr, e, st, tg, bar_index, "Ruptura", dkey, e1, s1, t1))
+                rupEstado := lado(dr) + " en " + px(e)
+                label.new(bar_index, e, lado(dr) + " ruptura " + nivel + "\n" + txtLote(d), style=dr == 1 ? label.style_label_up : label.style_label_down, color=cAcento, textcolor=color.white, size=size.small)
+                alert("Modelo C · " + syminfo.ticker + ": " + lado(dr) + " a mercado por ruptura del " + nivel + ". Entrada " + px(e) + ", stop " + px(st) + " ($" + str.tostring(d, "0.00") + "), objetivo " + px(tg) + ". Lote: " + txtLote(d) + ". Si no toca stop ni objetivo, cierra en " + str.tostring(salida) + " velas.", alert.freq_once_per_bar_close)
+            else
+                rupEstado := "señal omitida por los límites del día"
+
+    // ----- 5) Nuevo FVG (no en la vela que llenó una orden)
+    if not lleno
+        int dr = low - high[2] > gapMin ? 1 : low[2] - high > gapMin ? -1 : 0
+        if dr != 0 and math.sign(close - ema50) == dr
+            float e  = dr == 1 ? low : high
+            float st = dr == 1 ? low[2] - margen : high[2] + margen
+            float tg = e + dr * rr * math.abs(e - st)
+            float zTop = dr == 1 ? low : low[2]
+            float zBot = dr == 1 ? high[2] : high
+            box z = box.new(bar_index - 2, zTop, bar_index + espera, zBot, border_color=color.new(#1d2bd8, 40), bgcolor=color.new(#1d2bd8, 85))
+            array.push(pend, Orden.new(dr, e, st, tg, bar_index, z))
+            if entHoy < maxDia and perdHoy < maxPerd
+                string vence = str.format_time(time + (espera + 1) * 3600000, "HH:mm", tz)
+                alert("Modelo C · " + syminfo.ticker + ": pon una " + str.lower(lado(dr)) + " límite FVG en " + px(e) + ". Stop " + px(st) + ", objetivo " + px(tg) + " (3R). Vence hacia las " + vence + "; solo vale si se llena entre 02:00 y 16:59. Lote: " + txtLote(math.abs(e - st)) + ".", alert.freq_once_per_bar_close)
+
+// ---------- Dibujo
+plot(ema50, "EMA50", color=color.new(color.orange, 20), linewidth=1)
+plot(pdh, "Máximo de ayer (PDH)", color=color.new(#1f9d55, 30), style=plot.style_stepline)
+plot(pdl, "Mínimo de ayer (PDL)", color=color.new(#c1121f, 30), style=plot.style_stepline)
+bgcolor(verVent and hr >= 2 and hr <= 10 ? color.new(#1d2bd8, 94) : verVent and hr >= 11 and hr <= 16 ? color.new(#1d2bd8, 97) : na, title="Ventanas de entrada")
+
+// ---------- Tabla de estado
+var table tb = table.new(position.top_right, 2, 11, bgcolor=color.new(color.white, 8), border_color=color.new(color.gray, 70), border_width=1, frame_color=color.new(color.gray, 50), frame_width=1)
+fila(int f, string a, string b, color cb = na) =>
+    table.cell(tb, 0, f, a, text_color=color.gray, text_size=size.small, text_halign=text.align_left)
+    table.cell(tb, 1, f, b, text_color=na(cb) ? color.black : cb, text_size=size.small, text_halign=text.align_left)
+if barstate.islast
+    if timeframe.period != "60"
+        fila(0, "Atención", "Usa el gráfico de 1 hora", cStop)
+    else
+        fila(0, "Modelo C", syminfo.ticker)
+    fila(1, "Tendencia diaria", trendD == 1 ? "alcista: solo compras" : trendD == -1 ? "bajista: solo ventas" : "faltan datos", trendD == 1 ? cObj : trendD == -1 ? cStop : color.gray)
+    fila(2, "PDH / PDL", px(pdh) + " / " + px(pdl))
+    fila(3, "ATR diario", "$" + str.tostring(atrD, "0.00"))
+    fila(4, "Stop / objetivo ruptura", "$" + str.tostring(stopAtr * atrD, "0.00") + " / $" + str.tostring(rr * stopAtr * atrD, "0.00"))
+    fila(5, "Riesgo por trade", str.tostring(riesgoP, "0.00") + "% = $" + str.tostring(riesgoD, "0"))
+    fila(6, "Lote ruptura", txtLote(stopAtr * atrD))
+    fila(7, "Ruptura hoy", rupEstado)
+    fila(8, "Entradas / pérdidas hoy", str.tostring(entHoy) + " de " + str.tostring(maxDia) + " / " + str.tostring(perdHoy) + " de " + str.tostring(maxPerd), entHoy >= maxDia or perdHoy >= maxPerd ? cStop : na)
+    fila(9, "Posiciones abiertas", str.tostring(array.size(pos)) + " de " + str.tostring(maxPos))
+    fila(10, "Órdenes FVG pendientes", str.tostring(array.size(pend)))

@@ -46,6 +46,7 @@ HORAS_FVG = range(2, 17)       # hora de llenado válida (02:00–16:59)
 HORAS_RUPTURA = range(2, 11)   # vela de la ruptura (02:00–10:59)
 DEMORA = pd.Timedelta(minutes=12)  # margen por el retraso de los datos de Yahoo
 UNA_HORA = pd.Timedelta(hours=1)
+NO_AVISAR = ("vencida", "llenada fuera de horario (no cuenta)", "cancelada (se llenó otra)")
 
 
 def ahora_bogota() -> pd.Timestamp:
@@ -99,33 +100,42 @@ def resultado(h: pd.DataFrame, j0: int, dr: int, entrada: float, stop: float, ob
 
 
 def ordenes_fvg(h: pd.DataFrame) -> list[dict]:
+    """Órdenes FVG vela a vela, como se viven en tiempo real: todas las pendientes conviven;
+    cuando se llena una (la más antigua primero), las demás se cancelan."""
     H, L, C, T, ema = h.High.values, h.Low.values, h.Close.values, h.index, h.ema50.values
-    n, i, out = len(h), 2, []
-    while i < n:
+    n, out, pend = len(h), [], []
+    for i in range(2, n):
+        llena = next((o for o in pend
+                      if ((L[i] <= o["entrada"]) if o["dr"] == 1 else (H[i] >= o["entrada"]))), None)
+        if llena:
+            llena["llenada"] = T[i]
+            if T[i].hour not in HORAS_FVG:
+                llena["estado"] = "llenada fuera de horario (no cuenta)"
+            elif (L[i] <= llena["stop"]) if llena["dr"] == 1 else (H[i] >= llena["stop"]):
+                llena["estado"] = "stop"
+            else:
+                llena["estado"] = resultado(h, i + 1, llena["dr"], llena["entrada"], llena["stop"], llena["objetivo"])[0]
+            for o in pend:
+                if o is not llena:
+                    o["estado"] = "cancelada (se llenó otra)"
+            pend = []
+        for o in [o for o in pend if i - o["_i"] >= ESPERA]:
+            o["estado"] = "vencida"
+            pend.remove(o)
+        if llena:
+            continue
         dr = 1 if L[i] - H[i - 2] > HUECO_MIN else -1 if L[i - 2] - H[i] > HUECO_MIN else 0
         if dr == 0 or np.sign(C[i] - ema[i]) != dr:
-            i += 1
             continue
         borde = L[i] if dr == 1 else H[i]
         stop = L[i - 2] - MARGEN_STOP if dr == 1 else H[i - 2] + MARGEN_STOP
-        o = dict(tipo="FVG", id=f"FVG-{T[i]:%Y%m%d-%H%M}", formada=T[i] + UNA_HORA, dr=dr,
-                 entrada=borde, stop=stop, objetivo=borde + dr * RR * abs(borde - stop))
+        o = dict(tipo="FVG", id=f"FVG-{T[i]:%Y%m%d-%H%M}", formada=T[i] + UNA_HORA, dr=dr, _i=i,
+                 entrada=borde, stop=stop, objetivo=borde + dr * RR * abs(borde - stop), estado="pendiente")
         o["vence"] = T[i + ESPERA] + UNA_HORA if i + ESPERA < n else T[i] + UNA_HORA * (ESPERA + 1)
-        lleno = next((j for j in range(i + 1, min(i + 1 + ESPERA, n))
-                      if ((L[j] <= borde) if dr == 1 else (H[j] >= borde))), None)
-        if lleno is None:
-            o["estado"] = "vencida" if i + ESPERA < n else "pendiente"
-            i += 1
-        else:
-            o["llenada"] = T[lleno]
-            if T[lleno].hour not in HORAS_FVG:
-                o["estado"] = "llenada fuera de horario (no cuenta)"
-            elif (L[lleno] <= stop) if dr == 1 else (H[lleno] >= stop):
-                o["estado"] = "stop"
-            else:
-                o["estado"] = resultado(h, lleno + 1, dr, borde, stop, o["objetivo"])[0]
-            i = lleno + 1
+        pend.append(o)
         out.append(o)
+    for o in out:
+        del o["_i"]
     return out
 
 
@@ -286,11 +296,11 @@ def main() -> None:
     if rup and rup["id"] not in avisadas:
         nuevas.append(f"<!-- senal:{rup['id']} -->\n" + aviso_ruptura(rup, base))
     for o in fvgs:
-        if o["id"] in avisadas or o["estado"] in ("vencida", "llenada fuera de horario (no cuenta)"):
+        if o["id"] in avisadas or o["estado"] in NO_AVISAR:
             continue
         marca = f"<!-- senal:{o['id']} -->" + (f"<!-- pendiente:{o['id']} -->" if o["estado"] == "pendiente" else "")
         nuevas.append(marca + "\n" + aviso_fvg(o, base))
-    ids = {o["id"] for o in fvgs}
+    ids = {o["id"] for o in fvgs if not o["estado"].startswith("cancelada")}
     for oid in sorted(pendientes_avisadas - ids - canceladas):
         nuevas.append(f"<!-- cancelada:{oid} -->\n**Cancela la orden {oid}**: se llenó otra orden FVG "
                       "antes que esta, así que el modelo ya no la toma.")
